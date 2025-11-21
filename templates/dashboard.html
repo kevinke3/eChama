@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - E-Chama{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ session.username }}!</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card stats-card">
+        <div class="stats-number">KSh {{ "%.2f"|format(total_funds) }}</div>
+        <div class="stats-label">Total Funds</div>
+    </div>
+    
+    <div class="card stats-card">
+        <div class="stats-number">{{ active_loans }}</div>
+        <div class="stats-label">Active Loans</div>
+    </div>
+    
+    <div class="card stats-card">
+        <div class="stats-number">{{ contributions|length }}</div>
+        <div class="stats-label">Contribution Months</div>
+    </div>
+</div>
+
+<div class="dashboard-content">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Contributions</h2>
+        </div>
+        {% if contributions %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contribution in contributions %}
+                    <tr>
+                        <td>{{ contribution.month }}</td>
+                        <td>KSh {{ "%.2f"|format(contribution.total) }}</td>
+                        <td><span class="status-badge status-paid">Paid</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No contributions found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Loans</h2>
+            <a href="{{ url_for('loans') }}" class="btn">View All</a>
+        </div>
+        {% if loans %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date Applied</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                    <tr>
+                        <td>KSh {{ "%.2f"|format(loan.amount) }}</td>
+                        <td>
+                            <span class="status-badge status-{{ loan.status }}">
+                                {{ loan.status|title }}
+                            </span>
+                        </td>
+                        <td>{{ loan.date_applied[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No loans found.</p>
+        {% endif %}
+    </div>
+
+    {% if upcoming_meetings %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Upcoming Meetings</h2>
+            <a href="{{ url_for('meetings') }}" class="btn">View All</a>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for meeting in upcoming_meetings %}
+                <tr>
+                    <td>{{ meeting.title }}</td>
+                    <td>{{ meeting.date[:10] }}</td>
+                    <td>{{ meeting.location or 'TBA' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

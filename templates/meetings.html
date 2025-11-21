@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Meetings</h1>
+    {% if is_admin %}
+    <button class="btn" onclick="openMeetingModal()">Schedule Meeting</button>
+    {% endif %}
+</div>
+
+{% if is_admin %}
+<!-- Schedule Meeting Modal -->
+<div id="meetingModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeMeetingModal()">&times;</span>
+        <h3>Schedule New Meeting</h3>
+        <form method="POST" action="{{ url_for('add_meeting') }}">
+            <div class="form-group">
+                <label for="title">Meeting Title</label>
+                <input type="text" class="form-control" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="date">Date & Time</label>
+                <input type="datetime-local" class="form-control" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" class="form-control" id="location" name="location">
+            </div>
+            <div class="form-group">
+                <label for="agenda">Agenda</label>
+                <textarea class="form-control" id="agenda" name="agenda" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn">Schedule Meeting</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Meeting Schedule</h2>
+    </div>
+    {% if meetings %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                    <th>Agenda</th>
+                    <th>Scheduled By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for meeting in meetings %}
+                <tr>
+                    <td>{{ meeting.title }}</td>
+                    <td>{{ meeting.date }}</td>
+                    <td>{{ meeting.location or 'TBA' }}</td>
+                    <td>{{ meeting.agenda or 'No agenda set' }}</td>
+                    <td>{{ meeting.created_by_name }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No meetings scheduled.</p>
+    {% endif %}
+</div>
+
+<script>
+function openMeetingModal() {
+    document.getElementById('meetingModal').style.display = 'block';
+}
+
+function closeMeetingModal() {
+    document.getElementById('meetingModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('meetingModal');
+    if (event.target == modal) {
+        closeMeetingModal();
+    }
+}
+
+// Set minimum datetime to current time
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('date').min = now.toISOString().slice(0, 16);
+});
+</script>
+{% endblock %}

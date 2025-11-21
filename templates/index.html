@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Welcome to E-Chama</h1>
+        <p class="hero-subtitle">Modern Chama Management System</p>
+        <p class="hero-description">
+            Streamline your chama operations with our comprehensive management
+            platform. Track contributions, manage loans, schedule meetings, and
+            grow your investments all in one place with bank-level security and
+            modern design.
+        </p>
+        <div class="hero-buttons">
+            {% if not session.user_id %}
+                <a href="{{ url_for('register') }}" class="btn-primary">Get Started Free</a>
+                <a href="{{ url_for('login') }}" class="btn-secondary">Login to Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="btn-primary">Go to Dashboard</a>
+                <a href="{{ url_for('admin') if session.role in ['chairperson', 'treasurer', 'secretary'] else url_for('contributions') }}" 
+                   class="btn-secondary">
+                   {{ 'Admin Panel' if session.role in ['chairperson', 'treasurer', 'secretary'] else 'My Contributions' }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose E-Chama?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Smart Contribution Tracking</h3>
+                <p>Automated contribution tracking with real-time updates, payment reminders, and comprehensive history for complete financial transparency.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏦</div>
+                <h3>Advanced Loan Management</h3>
+                <p>Streamlined loan applications, automated approvals, smart repayment tracking, and dynamic interest calculations for optimal financial management.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3>Intelligent Meeting Scheduling</h3>
+                <p>Smart calendar integration, automated reminders, digital minutes, and agenda management for productive chama meetings.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Comprehensive Analytics</h3>
+                <p>Advanced financial reporting, growth analytics, performance insights, and visual dashboards for data-driven decision making.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔐</div>
+                <h3>Enterprise Security</h3>
+                <p>Bank-level encryption, role-based access control, audit trails, and secure authentication to protect your chama's financial data.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Modern Experience</h3>
+                <p>Beautiful, intuitive interface designed for both desktop and mobile with smooth animations and responsive design.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Additional hero section enhancements */
+    .hero-section {
+        position: relative;
+    }
+    
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 100px;
+        /* background: linear-gradient(transparent, var(--primary-white)); */
+        z-index: 1;
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    
+    /* Feature section enhancements */
+    .features-section {
+        position: relative;
+    }
+</style>
+
+<script>
+    // Add interactive animations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate feature cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe feature cards
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'all 0.6s ease-out';
+            observer.observe(card);
+        });
+
+        // Add hover effects to buttons
+        const buttons = document.querySelectorAll('.btn-primary, .btn-secondary, .btn');
+        buttons.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            
+            btn.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>
+{% endblock %}

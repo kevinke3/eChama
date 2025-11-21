@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - E-Chama{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>Chama management overview</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card stats-card">
+        <div class="stats-number">{{ total_members }}</div>
+        <div class="stats-label">Total Members</div>
+    </div>
+    
+    <div class="card stats-card">
+        <div class="stats-number">KSh {{ "%.2f"|format(total_contributions) }}</div>
+        <div class="stats-label">Total Contributions</div>
+    </div>
+    
+    <div class="card stats-card">
+        <div class="stats-number">{{ pending_loans }}</div>
+        <div class="stats-label">Pending Loans</div>
+    </div>
+    
+    <div class="card stats-card">
+        <div class="stats-number">{{ active_investments }}</div>
+        <div class="stats-label">Active Investments</div>
+    </div>
+</div>
+
+<div class="dashboard-content">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Contributions</h2>
+            <a href="{{ url_for('contributions') }}" class="btn">View All</a>
+        </div>
+        {% if recent_contributions %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Amount</th>
+                        <th>Month</th>
+                        <th>Date Paid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contribution in recent_contributions %}
+                    <tr>
+                        <td>{{ contribution.username }}</td>
+                        <td>KSh {{ "%.2f"|format(contribution.amount) }}</td>
+                        <td>{{ contribution.month }}</td>
+                        <td>{{ contribution.date_paid[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No recent contributions.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Loan Applications</h2>
+            <a href="{{ url_for('loans') }}" class="btn">View All</a>
+        </div>
+        {% if recent_loans %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date Applied</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in recent_loans %}
+                    <tr>
+                        <td>{{ loan.username }}</td>
+                        <td>KSh {{ "%.2f"|format(loan.amount) }}</td>
+                        <td><span class="status-badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                        <td>{{ loan.date_applied[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No recent loan applications.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

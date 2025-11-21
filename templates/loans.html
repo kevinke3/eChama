@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Loans</h1>
+    {% if not is_admin %}
+    <button class="btn" onclick="openLoanModal()">Apply for Loan</button>
+    {% endif %}
+</div>
+
+{% if not is_admin %}
+<!-- Apply for Loan Modal -->
+<div id="loanModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeLoanModal()">&times;</span>
+        <h3>Apply for Loan</h3>
+        <form method="POST" action="{{ url_for('apply_loan') }}">
+            <div class="form-group">
+                <label for="amount">Loan Amount (KSh)</label>
+                <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <p><strong>Interest Rate:</strong> 10% per annum</p>
+                <p><strong>Repayment Period:</strong> 3 months</p>
+            </div>
+            <button type="submit" class="btn">Submit Application</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">{% if is_admin %}All {% endif %}Loan Applications</h2>
+    </div>
+    {% if loans %}
+        <table class="table">
+            <thead>
+                <tr>
+                    {% if is_admin %}
+                    <th>Member</th>
+                    {% endif %}
+                    <th>Amount</th>
+                    <th>Interest Rate</th>
+                    <th>Status</th>
+                    <th>Date Applied</th>
+                    <th>Due Date</th>
+                    {% if is_admin %}
+                    <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in loans %}
+                <tr>
+                    {% if is_admin %}
+                    <td>{{ loan.username }}</td>
+                    {% endif %}
+                    <td>KSh {{ "%.2f"|format(loan.amount) }}</td>
+                    <td>{{ loan.interest_rate }}%</td>
+                    <td><span class="status-badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                    <td>{{ loan.date_applied[:10] }}</td>
+                    <td>{{ loan.date_due[:10] if loan.date_due else 'N/A' }}</td>
+                    {% if is_admin and loan.status == 'pending' %}
+                    <td>
+                        <form method="POST" action="{{ url_for('update_loan_status') }}" style="display: inline;">
+                            <input type="hidden" name="loan_id" value="{{ loan.id }}">
+                            <input type="hidden" name="status" value="approved">
+                            <button type="submit" class="btn btn-success" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('update_loan_status') }}" style="display: inline;">
+                            <input type="hidden" name="loan_id" value="{{ loan.id }}">
+                            <input type="hidden" name="status" value="rejected">
+                            <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Reject</button>
+                        </form>
+                    </td>
+                    {% elif is_admin %}
+                    <td>-</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No loans found.</p>
+    {% endif %}
+</div>
+
+<script>
+function openLoanModal() {
+    document.getElementById('loanModal').style.display = 'block';
+}
+
+function closeLoanModal() {
+    document.getElementById('loanModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('loanModal');
+    if (event.target == modal) {
+        closeLoanModal();
+    }
+}
+</script>
+{% endblock %}

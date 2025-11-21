@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Contributions</h1>
+    {% if is_treasurer %}
+    <button class="btn" onclick="openContributionModal()">Add Contribution</button>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Contribution History</h2>
+    </div>
+    {% if contributions %}
+        <table class="table">
+            <thead>
+                <tr>
+                    {% if is_treasurer %}
+                    <th>Member</th>
+                    {% endif %}
+                    <th>Amount</th>
+                    <th>Month</th>
+                    <th>Date Paid</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contribution in contributions %}
+                <tr>
+                    {% if is_treasurer %}
+                    <td>{{ contribution.username }}</td>
+                    {% endif %}
+                    <td>KSh {{ "%.2f"|format(contribution.amount) }}</td>
+                    <td>{{ contribution.month }}</td>
+                    <td>{{ contribution.date_paid[:10] }}</td>
+                    <td><span class="status-badge status-{{ contribution.status }}">{{ contribution.status|title }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No contributions found.</p>
+    {% endif %}
+</div>
+
+{% if is_treasurer %}
+<!-- Add Contribution Modal -->
+<div id="contributionModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeContributionModal()">&times;</span>
+        <h3>Add New Contribution</h3>
+        <form method="POST" action="{{ url_for('add_contribution') }}">
+            <div class="form-group">
+                <label for="user_id">Member</label>
+                <select class="form-control" id="user_id" name="user_id" required>
+                    <option value="">Select Member</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="month">Month</label>
+                <input type="month" class="form-control" id="month" name="month" required>
+            </div>
+            <button type="submit" class="btn">Add Contribution</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: var(--primary-white);
+    margin: 10% auto;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+}
+
+.close {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--accent-black);
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+</style>
+
+<script>
+function openContributionModal() {
+    document.getElementById('contributionModal').style.display = 'block';
+}
+
+function closeContributionModal() {
+    document.getElementById('contributionModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('contributionModal');
+    if (event.target == modal) {
+        closeContributionModal();
+    }
+}
+</script>
+{% endblock %}

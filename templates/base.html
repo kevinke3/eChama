@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-Chama - Modern Chama Management{% endblock %}</title>
+    
+        <!-- PWA Meta Tags -->
+    <meta name="application-name" content="E-Chama">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="E-Chama">
+    <meta name="description" content="Modern Chama Management System">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-config" content="{{ url_for('static', filename='browserconfig.xml') }}">
+    <meta name="msapplication-TileColor" content="#667eea">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="theme-color" content="#667eea">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/favicons/icon-152.png') }}">
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ url_for('static', filename='images/favicons/icon-152.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/favicons/icon-180.png') }}">
+    <link rel="apple-touch-icon" sizes="167x167" href="{{ url_for('static', filename='images/favicons/icon-167.png') }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>E-Chama</h2>
+            </div>
+            
+            <!-- Mobile Navigation Toggle -->
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <!-- Navigation Menu -->
+            <div class="nav-menu" id="navMenu">
+                {% if session.user_id %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('contributions') }}" class="nav-link">Contributions</a>
+                    <a href="{{ url_for('loans') }}" class="nav-link">Loans</a>
+                    <a href="{{ url_for('meetings') }}" class="nav-link">Meetings</a>
+                    {% if session.role in ['chairperson', 'treasurer', 'secretary'] %}
+                        <a href="{{ url_for('admin') }}" class="nav-link admin-link">Admin Panel</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="nav-link logout">Logout</a>
+                    <div class="user-info">
+                        {{ session.username }} 
+                        <span class="user-role">({{ session.role }})</span>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('register') }}" class="nav-link">Register</a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Overlay -->
+            <div class="nav-overlay" id="navOverlay"></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Mobile Navigation Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.getElementById('navMenu');
+            const navOverlay = document.getElementById('navOverlay');
+
+            function toggleNav() {
+                navToggle.classList.toggle('active');
+                navMenu.classList.toggle('active');
+                navOverlay.classList.toggle('active');
+                document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+            }
+
+            if (navToggle && navMenu && navOverlay) {
+                navToggle.addEventListener('click', toggleNav);
+                navOverlay.addEventListener('click', toggleNav);
+
+                // Close menu when clicking on nav links (mobile)
+                const navLinks = document.querySelectorAll('.nav-link');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth <= 768) {
+                            toggleNav();
+                        }
+                    });
+                });
+            }
+
+            // Close menu on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+                    toggleNav();
+                }
+            });
+
+            // Update user role styling
+            const userRoleElement = document.querySelector('.user-role');
+            if (userRoleElement) {
+                const role = userRoleElement.textContent.replace(/[()]/g, '').trim();
+                userRoleElement.setAttribute('data-role', role);
+            }
+        });
+    </script>
+
+    <style>
+        .user-role {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: capitalize;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .admin-link {
+            background: var(--gradient-primary);
+            color: var(--primary-white);
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .admin-link:hover {
+            background-color: #357abd;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-black);
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Role-specific colors */
+        .user-role[data-role="chairperson"] {
+            color: #ff6b35;
+            background: rgba(255, 107, 53, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+
+        .user-role[data-role="treasurer"] {
+            color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+
+        .user-role[data-role="secretary"] {
+            color: #2196f3;
+            background: rgba(33, 150, 243, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+
+        .user-role[data-role="member"] {
+            color: #9e9e9e;
+            background: rgba(158, 158, 158, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+
+        /* Mobile Navigation Styles */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 1001;
+        }
+
+        .nav-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background: var(--primary-black);
+            border-radius: 3px;
+            transition: var(--transition);
+            transform-origin: center;
+        }
+
+        .nav-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .nav-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* Mobile Navigation Menu */
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: flex;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                max-width: 300px;
+                height: 100vh;
+                background: var(--primary-white);
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: flex-start;
+                padding: var(--space-16) var(--space-6);
+                gap: var(--space-4);
+                transition: var(--transition);
+                box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
+                z-index: 1000;
+                overflow-y: auto;
+            }
+
+            .nav-menu.active {
+                right: 0;
+            }
+
+            .nav-link {
+                width: 100%;
+                padding: var(--space-4);
+                text-align: left;
+                border-radius: var(--border-radius);
+                color: var(--primary-black);
+                font-size: var(--text-lg);
+                border: none;
+            }
+
+            .nav-link:hover {
+                background: var(--gradient-primary);
+                color: var(--primary-white);
+                transform: translateX(5px);
+            }
+
+            .nav-link:hover::before {
+                display: none;
+            }
+
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-2);
+                padding: var(--space-4);
+                margin-top: var(--space-4);
+                border-top: 1px solid rgba(0, 0, 0, 0.1);
+                width: 100%;
+            }
+
+            /* Overlay when menu is open */
+            .nav-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(5px);
+                z-index: 999;
+                opacity: 0;
+                visibility: hidden;
+                transition: var(--transition);
+            }
+
+            .nav-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .nav-container {
+                padding: 0 var(--space-4);
+            }
+        }
+
+        /* Enhanced Navigation for Desktop */
+        @media (min-width: 769px) {
+            .nav-menu {
+                display: flex !important;
+            }
+            
+            .nav-overlay {
+                display: none !important;
+            }
+        }
+    </style>
+</body>
+</html>
